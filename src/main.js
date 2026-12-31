@@ -3,8 +3,8 @@
 
 import * as THREE from 'three';
 import { SceneManager } from './scene.js';
-import { BootScene } from './scenes/BootScene.js';
-import { themeColor } from './theme.js';
+import { MenuScene } from './scenes/MenuScene.js';
+import { registerIcons } from './icons.js';
 
 const stage = document.getElementById('stage');
 
@@ -16,14 +16,18 @@ const renderer = new THREE.WebGLRenderer({
 // Phones report a device pixel ratio of 3, which means rendering nine times the
 // pixels for a difference nobody can see and a frame rate everybody can.
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setClearColor(themeColor('--bg'));
+// Night, in both light and dark appearance: the game owns its own palette.
+renderer.setClearColor(0x05070c);
+// Lets a headset take the same canvas when the player puts one on.
+renderer.xr.enabled = true;
 stage.appendChild(renderer.domElement);
 
-const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 500);
-camera.position.set(0, 3, 7);
-camera.lookAt(0, 0, 0);
+registerIcons(['play', 'pause', 'zap']);
+
+const camera = new THREE.PerspectiveCamera(70, 1, 0.05, 200);
+camera.position.set(0, 1.6, 0);
 
 // On window so the running game can be inspected from outside the module graph.
 window.game = new SceneManager(renderer, camera, stage);
-window.game.start(BootScene);
+window.game.start(MenuScene);
 window.game.run();
